@@ -57,6 +57,11 @@ Libraries / Subsystems
   * RV64 RAM images can carry a :ref:`RISC-V boot Image header <riscv-boot-image>`
     for loaders such as Xen.
 
+  * RISC-V S-mode applications can print through firmware or a hypervisor using the SBI Debug
+    Console (:kconfig:option:`CONFIG_RISCV_SBI_DBCN_CONSOLE`) or legacy putchar
+    (:kconfig:option:`CONFIG_RISCV_SBI_LEGACY_CONSOLE`). Zephyr probes the enabled extensions
+    at startup and prefers DBCN when both are available.
+
   * xtensa: Thread-local storage can now be used on cores without a THREADPTR
     register, such as sample_controller32, by enabling
     :kconfig:option:`CONFIG_XTENSA_EMULATED_TLS`. Userspace is not supported in
