@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+sample:
+  name: RISC-V dom0less Xen guest
+tests:
+  sample.boards.xen.riscv_dom0less:
+    platform_allow: xen_rv64
+    integration_platforms:
+      - xen_rv64
+    build_only: true
+    tags: xen

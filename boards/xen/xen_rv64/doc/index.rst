@@ -27,7 +27,7 @@ building firmware and running QEMU:
        libssl-dev libelf-dev device-tree-compiler libfdt-dev qemu-system-misc
 
 Run the remaining commands from one workspace directory. The test branch
-contains the board, guest drivers, and launcher:
+contains the board, guest drivers, sample, and launcher:
 
 .. code-block:: shell
 
@@ -38,7 +38,7 @@ contains the board, guest drivers, and launcher:
    python -m pip install -r zephyr/scripts/requirements-base.txt
    west init -l zephyr
    west sdk install --gnu-toolchains riscv64-zephyr-elf
-   west build -b xen_rv64 -d build-hello zephyr/samples/hello_world
+   west build -b xen_rv64 -d build-guest zephyr/samples/boards/xen/riscv_dom0less
 
 An existing Zephyr SDK 1.0.1 installation with the RISC-V toolchain also
 works. Set ``ZEPHYR_SDK_INSTALL_DIR`` to its path in place of running
@@ -72,7 +72,7 @@ Boot and verify
 
    zephyr/boards/xen/xen_rv64/support/run_qemu.sh \
        opensbi/build/platform/generic/firmware/fw_dynamic.bin \
-       xen/xen/xen build-hello/zephyr/zephyr.bin
+       xen/xen/xen build-guest/zephyr/zephyr.bin
 
 The launcher dumps QEMU's host DTB, adds a domain and guest image module
 under ``/chosen``, and boots the same machine configuration with that DTB.
@@ -81,10 +81,25 @@ RISC-V Image header and loads the guest at its linked address. Pass the
 generated ``zephyr.bin`` and keep its adjacent ``.config`` so the launcher
 can read the guest RAM size.
 
-After the OpenSBI and Xen banners, the guest prints:
+After the OpenSBI and Xen banners, look for these guest messages. The
+elapsed time can vary:
 
 .. code-block:: console
 
-   (d1) Hello World! xen_rv64/xen_riscv_guest
+   (d1) Hello World! Zephyr RV64 DomU
+   (d1) SBI provider: Xen (ID 7), spec 2.0
+   (d1) SBI extensions: BASE=yes, TIME=yes
+   (d1) PASS: timer IRQ woke Zephyr after 103 ms
 
+The last line confirms that a timer interrupt woke a blocked guest thread.
 Press :kbd:`Ctrl+A`, release, then press :kbd:`x` to exit QEMU.
+
+To try a stock application, build it for the same board and pass its binary
+as the launcher's third argument:
+
+.. code-block:: shell
+
+   west build -b xen_rv64 -d build-hello zephyr/samples/hello_world
+   zephyr/boards/xen/xen_rv64/support/run_qemu.sh \
+       opensbi/build/platform/generic/firmware/fw_dynamic.bin \
+       xen/xen/xen build-hello/zephyr/zephyr.bin
